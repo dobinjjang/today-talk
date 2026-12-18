@@ -14,6 +14,11 @@
     --muted: #8a857c;
     --accent: #c8643b;
     --shadow: 0 10px 30px rgba(60, 45, 30, 0.08);
+    --sky: linear-gradient(180deg, #bcdcf3 0%, #d9ebf7 45%, #f7e3d3 78%, #f9d9c2 100%);
+    --cardbg: rgba(255, 255, 255, 0.9);
+    --hill1: #c9dfc4; --hill2: #a9cba5; --hill3: #8bb68a;
+    --cloud: rgba(255, 255, 255, 0.85);
+    --star: 0;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -23,6 +28,11 @@
       --muted: #9a958c;
       --accent: #e08a5f;
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --sky: linear-gradient(180deg, #0f1a33 0%, #1c2a4a 55%, #3a3550 85%, #4a3c52 100%);
+      --cardbg: rgba(38, 37, 34, 0.88);
+      --hill1: #2a3a4a; --hill2: #223040; --hill3: #1a2533;
+      --cloud: rgba(255, 255, 255, 0.08);
+      --star: 1;
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,15 +43,29 @@
     justify-content: center;
     padding: 24px;
     background: var(--bg);
+    background-image: var(--sky);
+    background-attachment: fixed;
     color: var(--text);
     font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   }
-  main { width: 100%; max-width: 560px; }
+  main { width: 100%; max-width: 560px; position: relative; z-index: 1; }
+  .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .scene svg { position: absolute; left: 0; width: 100%; }
+  .scene .hills { bottom: 0; height: 38vh; min-height: 180px; }
+  .scene .clouds { top: 6vh; height: 30vh; }
+  .scene .stars { top: 0; height: 55vh; opacity: var(--star); }
+  .hill1 { fill: var(--hill1); } .hill2 { fill: var(--hill2); } .hill3 { fill: var(--hill3); }
+  .cloud { fill: var(--cloud); }
+  .clouds g { animation: drift 90s linear infinite alternate; }
+  @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
+  @media (prefers-reduced-motion: reduce) { .clouds g { animation: none; } }
   header { text-align: center; margin-bottom: 20px; }
   h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em; }
   #date { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
   .card {
-    background: var(--card);
+    background: var(--cardbg);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     border-radius: 20px;
     padding: 48px 36px 36px;
     box-shadow: var(--shadow);
@@ -94,6 +118,7 @@
   button:active { transform: scale(0.97); }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   #toast {
+    z-index: 2;
     position: fixed;
     bottom: 28px; left: 50%;
     transform: translateX(-50%) translateY(20px);
@@ -114,6 +139,29 @@
 </style>
 </head>
 <body>
+<div class="scene" aria-hidden="true">
+  <svg class="stars" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice">
+    <g fill="#fff">
+      <circle cx="80" cy="60" r="1.6"/><circle cx="190" cy="140" r="1.1"/><circle cx="300" cy="40" r="1.4"/>
+      <circle cx="420" cy="110" r="1"/><circle cx="530" cy="30" r="1.7"/><circle cx="640" cy="150" r="1.2"/>
+      <circle cx="730" cy="70" r="1.5"/><circle cx="850" cy="120" r="1.1"/><circle cx="940" cy="50" r="1.4"/>
+      <circle cx="140" cy="250" r="1"/><circle cx="360" cy="220" r="1.3"/><circle cx="600" cy="260" r="1"/>
+      <circle cx="800" cy="230" r="1.2"/><circle cx="960" cy="290" r="1"/><circle cx="40" cy="180" r="1.2"/>
+    </g>
+  </svg>
+  <svg class="clouds" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice">
+    <g>
+      <g class="cloud"><ellipse cx="160" cy="80" rx="90" ry="26"/><ellipse cx="210" cy="64" rx="56" ry="30"/><ellipse cx="120" cy="70" rx="44" ry="22"/></g>
+      <g class="cloud"><ellipse cx="780" cy="140" rx="110" ry="28"/><ellipse cx="830" cy="120" rx="64" ry="34"/><ellipse cx="730" cy="128" rx="50" ry="24"/></g>
+      <g class="cloud" opacity="0.7"><ellipse cx="480" cy="40" rx="70" ry="18"/><ellipse cx="510" cy="30" rx="40" ry="20"/></g>
+    </g>
+  </svg>
+  <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none">
+    <path class="hill1" d="M0,150 C150,90 300,110 450,140 C600,170 760,80 1000,120 L1000,300 L0,300 Z"/>
+    <path class="hill2" d="M0,200 C180,150 330,190 520,175 C700,160 820,200 1000,170 L1000,300 L0,300 Z"/>
+    <path class="hill3" d="M0,250 C200,220 380,260 580,240 C760,222 880,255 1000,235 L1000,300 L0,300 Z"/>
+  </svg>
+</div>
 <main>
   <header>
     <h1>오늘의 한마디</h1>

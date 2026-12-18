@@ -178,6 +178,7 @@
     <button id="todayBtn" type="button">오늘의 한마디</button>
     <button id="nextBtn" class="primary" type="button">다른 한마디</button>
     <button id="copyBtn" type="button">복사하기</button>
+    <button id="shareBtn" type="button">링크 보내기</button>
   </div>
 </main>
 
@@ -273,6 +274,26 @@
       toast("복사했어요");
     } catch {
       toast("복사하지 못했어요");
+    }
+  });
+
+  $("shareBtn").addEventListener("click", async () => {
+    const q = QUOTES[current];
+    const url = location.href.split("#")[0];
+    const text = `오늘의 한마디\n"${q.text}"\n— ${q.author}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "오늘의 한마디", text, url });
+        return;
+      } catch (e) {
+        if (e && e.name === "AbortError") return; // 사용자가 공유 창을 닫음
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      toast("링크가 복사됐어요");
+    } catch {
+      toast("링크를 복사하지 못했어요");
     }
   });
 

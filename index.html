@@ -111,6 +111,36 @@
     transition: opacity 0.25s ease;
   }
   .fade { opacity: 0; }
+  .listen {
+    position: absolute;
+    top: 14px; right: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px 6px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--softbg);
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease, transform 0.12s ease;
+  }
+  .listen svg {
+    width: 17px; height: 17px;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .listen .stop { display: none; }
+  .listen.speaking .play { display: none; }
+  .listen.speaking .stop { display: inline; }
+  .listen:hover { background: var(--hoverbg); }
+  .listen:active { transform: scale(0.95); }
+  .listen:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .listen[hidden] { display: none; }
   .actions {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -211,10 +241,17 @@
     <p id="date"></p>
   </header>
 
-  <section class="card" aria-live="polite">
+  <section class="card">
+    <button id="listenBtn" class="listen" type="button" aria-label="한마디 듣기" hidden>
+      <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+      <svg class="stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>
+      <span id="listenLabel">듣기</span>
+    </button>
+    <div aria-live="polite">
     <p id="quote"></p>
     <p id="author"></p>
     <p id="note"></p>
+    </div>
   </section>
 
   <div class="actions">
@@ -289,6 +326,7 @@
   }
 
   function show(index) {
+    stopSpeaking();
     const els = [$("quote"), $("author"), $("note")];
     els.forEach((el) => el.classList.add("fade"));
     setTimeout(() => {
@@ -351,6 +389,69 @@
       toast("링크를 복사하지 못했어요");
     }
   });
+
+  // 듣기: 휴대폰(브라우저)에 들어 있는 목소리로 한마디를 읽어 줌
+  const synth = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window ? window.speechSynthesis : null;
+  const listenBtn = $("listenBtn");
+  let speakTimer = null;
+
+  function koreanVoice() {
+    const voices = synth.getVoices();
+    return voices.find((v) => /^ko(-|_|$)/i.test(v.lang) && v.localService)
+      || voices.find((v) => /^ko(-|_|$)/i.test(v.lang))
+      || null;
+  }
+
+  function setSpeaking(on) {
+    listenBtn.classList.toggle("speaking", on);
+    $("listenLabel").textContent = on ? "멈춤" : "듣기";
+    listenBtn.setAttribute("aria-label", on ? "읽기 멈추기" : "한마디 듣기");
+    clearInterval(speakTimer);
+    if (on) {
+      // 일부 휴대폰은 끝났다는 신호를 안 보내서, 직접 확인해 버튼을 되돌림
+      speakTimer = setInterval(() => {
+        if (!synth.speaking && !synth.pending) setSpeaking(false);
+      }, 500);
+    }
+  }
+
+  function stopSpeaking() {
+    if (!synth) return;
+    if (synth.speaking || synth.pending) synth.cancel();
+    setSpeaking(false);
+  }
+
+  function speakCurrent() {
+    const q = QUOTES[current];
+    if (!q) return;
+    synth.cancel();
+    const voice = koreanVoice();
+    const parts = [q.text, q.author, q.note];
+    parts.forEach((part, i) => {
+      const u = new SpeechSynthesisUtterance(part);
+      u.lang = "ko-KR";
+      if (voice) u.voice = voice;
+      u.rate = 0.95;
+      if (i === parts.length - 1) u.onend = () => setSpeaking(false);
+      u.onerror = (e) => {
+        setSpeaking(false);
+        if (e.error !== "canceled" && e.error !== "interrupted") toast("읽어 주지 못했어요");
+      };
+      synth.speak(u);
+    });
+    setSpeaking(true);
+  }
+
+  if (synth) {
+    listenBtn.hidden = false;
+    synth.getVoices();
+    if ("onvoiceschanged" in synth) synth.onvoiceschanged = () => synth.getVoices();
+    listenBtn.addEventListener("click", () => {
+      if (listenBtn.classList.contains("speaking")) stopSpeaking();
+      else speakCurrent();
+    });
+    window.addEventListener("pagehide", stopSpeaking);
+  }
 
   show(dayIndex(today));
 </script>

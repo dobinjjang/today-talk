@@ -22,7 +22,8 @@
     --star: 0;
     --bar: rgba(255, 255, 255, 0.72);
     --barline: rgba(255, 255, 255, 0.9);
-    --hoverbg: rgba(200, 100, 59, 0.1);
+    --hoverbg: rgba(200, 100, 59, 0.14);
+    --softbg: rgba(200, 100, 59, 0.08);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -40,6 +41,7 @@
       --bar: rgba(28, 32, 48, 0.72);
       --barline: rgba(255, 255, 255, 0.08);
       --hoverbg: rgba(224, 138, 95, 0.14);
+      --softbg: rgba(224, 138, 95, 0.12);
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -152,12 +154,9 @@
   .actions button:hover { background: var(--hoverbg); }
   .actions button:active { transform: scale(0.95); }
   .actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .actions button.primary {
-    background: linear-gradient(160deg, #d9774c, var(--accent));
-    color: #fff;
-    box-shadow: 0 6px 16px rgba(200, 100, 59, 0.35);
-  }
-  .actions button.primary:hover { filter: brightness(1.05); }
+  .actions button.primary { background: var(--softbg); color: var(--accent); }
+  .actions button.primary svg { color: var(--accent); }
+  .actions button.primary:hover { background: var(--hoverbg); }
   @media (max-width: 360px) {
     .actions button { font-size: 0.72rem; }
   }

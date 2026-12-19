@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>오늘의 한마디</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap">
 <meta name="claude:search" content="날짜마다 다른 명언과 짧은 응원 문구를 보여 주는 '오늘의 한마디' 페이지입니다. 다른 한마디를 무작위로 보거나 오늘의 문장으로 돌아가고, 문장을 복사할 수 있습니다. 하늘과 언덕 배경 위 반투명 카드에 명언을 크게 보여 주며 다크 모드를 지원합니다. 오늘의 명언, 하루 한 문장, quote of the day.">
 
 <style>
@@ -14,9 +19,11 @@
     --text: #2b2a28;
     --muted: #8a857c;
     --accent: #c8643b;
-    --shadow: 0 10px 30px rgba(60, 45, 30, 0.08);
+    --shadow: 0 1px 2px rgba(60, 45, 30, 0.04), 0 12px 32px rgba(60, 45, 30, 0.09);
+    --line: rgba(128, 110, 90, 0.16);
     --sky: linear-gradient(180deg, #bcdcf3 0%, #d9ebf7 45%, #f7e3d3 78%, #f9d9c2 100%);
-    --cardbg: rgba(255, 255, 255, 0.9);
+    --cardbg: rgba(255, 255, 255, 0.82);
+    --cardline: rgba(255, 255, 255, 0.95);
     --hill1: #c9dfc4; --hill2: #a9cba5; --hill3: #8bb68a;
     --cloud: rgba(255, 255, 255, 0.85);
     --star: 0;
@@ -32,9 +39,11 @@
       --text: #ece8e1;
       --muted: #9a958c;
       --accent: #e08a5f;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35);
+      --line: rgba(255, 255, 255, 0.1);
       --sky: linear-gradient(180deg, #0f1a33 0%, #1c2a4a 55%, #3a3550 85%, #4a3c52 100%);
-      --cardbg: rgba(38, 37, 34, 0.88);
+      --cardbg: rgba(38, 37, 34, 0.8);
+      --cardline: rgba(255, 255, 255, 0.08);
       --hill1: #2a3a4a; --hill2: #223040; --hill3: #1a2533;
       --cloud: rgba(255, 255, 255, 0.08);
       --star: 1;
@@ -55,7 +64,8 @@
     background-image: var(--sky);
     background-attachment: fixed;
     color: var(--text);
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   }
   main { width: 100%; max-width: 560px; position: relative; z-index: 1; }
   .scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
@@ -68,15 +78,31 @@
   .clouds g { animation: drift 90s linear infinite alternate; }
   @keyframes drift { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
   @media (prefers-reduced-motion: reduce) { .clouds g { animation: none; } }
-  header { text-align: center; margin-bottom: 20px; }
-  h1 { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.04em; }
-  #date { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  header { text-align: center; margin-bottom: 22px; }
+  h1 {
+    font-family: "Noto Serif KR", "Nanum Myeongjo", serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  #date {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--bar);
+    color: var(--muted);
+    font-size: 0.98rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
   .card {
     background: var(--cardbg);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    border-radius: 20px;
-    padding: 48px 36px 36px;
+    border: 1px solid var(--cardline);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-radius: 28px;
+    padding: 64px 40px 38px;
     box-shadow: var(--shadow);
     text-align: center;
     position: relative;
@@ -84,53 +110,71 @@
   .card::before {
     content: "“";
     position: absolute;
-    top: 6px; left: 50%;
+    top: 14px; left: 50%;
     transform: translateX(-50%);
-    font-size: 4rem;
+    font-size: 4.2rem;
     line-height: 1;
     color: var(--accent);
-    opacity: 0.35;
-    font-family: Georgia, serif;
+    opacity: 0.3;
+    font-family: "Noto Serif KR", Georgia, serif;
   }
   #quote {
-    font-size: 1.35rem;
-    line-height: 1.7;
-    font-weight: 500;
+    font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", serif;
+    font-size: 1.62rem;
+    line-height: 1.65;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     word-break: keep-all;
     transition: opacity 0.25s ease;
   }
-  #author { margin-top: 18px; color: var(--muted); font-size: 0.95rem; transition: opacity 0.25s ease; }
+  #author {
+    margin-top: 20px;
+    color: var(--muted);
+    font-size: 1.08rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: opacity 0.25s ease;
+  }
   #note {
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid rgba(128, 120, 110, 0.18);
-    font-size: 0.92rem;
-    line-height: 1.6;
+    position: relative;
+    margin-top: 28px;
+    padding-top: 24px;
+    font-size: 1.08rem;
+    line-height: 1.7;
     color: var(--muted);
     word-break: keep-all;
     transition: opacity 0.25s ease;
   }
+  #note::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 50%;
+    width: 48px; height: 1px;
+    transform: translateX(-50%);
+    background: var(--accent);
+    opacity: 0.35;
+  }
   .fade { opacity: 0; }
   .listen {
     position: absolute;
-    top: 14px; right: 14px;
+    top: 16px; right: 16px;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 6px 11px 6px 9px;
+    padding: 7px 13px 7px 11px;
     border: 0;
     border-radius: 999px;
     background: var(--softbg);
     color: var(--accent);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: background-color 0.2s ease, transform 0.12s ease;
   }
   .listen svg {
-    width: 17px; height: 17px;
+    width: 19px; height: 19px;
     fill: none; stroke: currentColor; stroke-width: 1.8;
     stroke-linecap: round; stroke-linejoin: round;
   }
@@ -144,12 +188,12 @@
   .actions {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin-top: 16px;
+    gap: 4px;
+    margin-top: 14px;
     padding: 8px;
     background: var(--bar);
     border: 1px solid var(--barline);
-    border-radius: 22px;
+    border-radius: 24px;
     box-shadow: var(--shadow);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
@@ -159,24 +203,24 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-height: 64px;
-    padding: 10px 4px 8px;
+    gap: 6px;
+    min-height: 74px;
+    padding: 11px 2px 9px;
     border: 0;
     border-radius: 16px;
     background: transparent;
     color: var(--text);
     font: inherit;
-    font-size: 0.78rem;
+    font-size: 0.92rem;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: background-color 0.2s ease, transform 0.12s ease, color 0.2s ease;
   }
   .actions button svg {
-    width: 22px; height: 22px;
+    width: 24px; height: 24px;
     fill: none; stroke: currentColor; stroke-width: 1.8;
     stroke-linecap: round; stroke-linejoin: round;
   }
@@ -188,7 +232,7 @@
   .actions button.primary svg { color: var(--accent); }
   .actions button.primary:hover { background: var(--hoverbg); }
   @media (max-width: 360px) {
-    .actions button { font-size: 0.72rem; }
+    .actions button { font-size: 0.82rem; }
   }
   #toast {
     z-index: 2;
@@ -197,17 +241,19 @@
     transform: translateX(-50%) translateY(20px);
     background: var(--text);
     color: var(--bg);
-    padding: 10px 18px;
+    padding: 11px 20px;
     border-radius: 999px;
-    font-size: 0.88rem;
+    font-size: 0.98rem;
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   @media (max-width: 480px) {
-    .card { padding: 44px 22px 28px; }
-    #quote { font-size: 1.15rem; }
+    body { padding: 20px 16px; }
+    .card { padding: 62px 24px 30px; border-radius: 26px; }
+    #quote { font-size: 1.42rem; }
+    #author, #note { font-size: 1.02rem; }
   }
 </style>
 </head>

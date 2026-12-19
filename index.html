@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <title>오늘의 한마디</title>
+<meta name="description" content="날마다 새로 만나는 명언과 짧은 응원 한마디">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="오늘의 한마디">
+<meta property="og:title" content="오늘의 한마디">
+<meta property="og:description" content="날마다 새로 만나는 명언과 짧은 응원 한마디">
+<meta property="og:url" content="https://today-talk-bice.vercel.app/">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -397,7 +403,10 @@
     year: "numeric", month: "long", day: "numeric", weekday: "long"
   });
 
-  $("todayBtn").addEventListener("click", () => show(dayIndex(today)));
+  $("todayBtn").addEventListener("click", () => {
+    if (location.search) history.replaceState(null, "", location.pathname);
+    show(dayIndex(today));
+  });
 
   $("nextBtn").addEventListener("click", () => {
     let next;
@@ -418,7 +427,8 @@
 
   $("shareBtn").addEventListener("click", async () => {
     const q = QUOTES[current];
-    const url = location.href.split("#")[0];
+    // 받는 사람이 링크를 열면 보낸 한마디가 그대로 나오도록 번호를 붙임
+    const url = location.origin + location.pathname + "?q=" + (current + 1);
     const text = `오늘의 한마디\n"${q.text}"\n— ${q.author}`;
     if (navigator.share) {
       try {
@@ -499,7 +509,9 @@
     window.addEventListener("pagehide", stopSpeaking);
   }
 
-  show(dayIndex(today));
+  // 공유받은 링크(?q=번호)로 들어오면 그 한마디를 먼저 보여 줌
+  const shared = parseInt(new URLSearchParams(location.search).get("q"), 10);
+  show(shared >= 1 && shared <= QUOTES.length ? shared - 1 : dayIndex(today));
 </script>
 </body>
 </html>

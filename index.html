@@ -498,6 +498,22 @@
     setSpeaking(true);
   }
 
+  // 카카오톡 같은 앱 안 브라우저는 읽기 기능이 없어서, 버튼은 늘 보이게 하고
+  // 누르면 휴대폰 기본 브라우저(Chrome 등)로 열어 읽을 수 있게 함
+  const inKakao = /KAKAOTALK/i.test(navigator.userAgent);
+  function openOutside() {
+    const url = location.origin + location.pathname + "?q=" + (current + 1);
+    if (inKakao) {
+      location.href = "kakaotalk://web/openExternal?url=" + encodeURIComponent(url);
+    } else {
+      toast("이 화면에서는 읽기가 안 돼요. Chrome에서 열어 주세요");
+    }
+  }
+  if (!synth) {
+    listenBtn.hidden = false;
+    listenBtn.addEventListener("click", openOutside);
+  }
+
   if (synth) {
     listenBtn.hidden = false;
     synth.getVoices();
